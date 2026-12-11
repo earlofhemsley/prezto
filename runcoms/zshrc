@@ -51,6 +51,7 @@ alias idea="idea &> /dev/null &"
 alias ais="ais-cli"
 alias tf="terraform"
 alias copy="xclip -sel clip"
+alias clod="claude update && claude"
 
 
 alias ..="cd .."
