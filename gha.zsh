@@ -149,7 +149,7 @@ approve() {
     do
         gh pr review "$id" --approve || return $?;
         if [ "$merge" -eq 1 ]; then
-            gh pr merge "$id" --auto || return $?;
+            gh pr merge "$id" --auto --squash || gh pr merge "$id" --squash || return $?;
         fi;
     done
 }
