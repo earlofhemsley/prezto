@@ -116,38 +116,41 @@ approve() {
   # and then run gh pr review --approve for each of them
   # in succession. if one of them fails, then the function exits early
 
-  if [ $# -lt 1 ]; then
-    echo "must include pr ids"
-    return 1
-  fi
+    if [ $# -lt 1 ]; then
+        echo "must include pr ids";
+        return 1;
+    fi;
 
-  local merge=0
-  if ! [[ "$1" =~ '^[0-9]+$' ]]; then
-    if [[ "$1" =~ 'merge$' ]]; then
-      echo 'will set to automerge also'
-      merge=1
-    else
-      echo 'could not parse first argument'
-    fi
-    shift 1
-  fi
+    local num_re='^[0-9]+$';
+    local merge_re='merge$';
+    local merge=0;
 
-  local id
+    if ! [[ "$1" =~ $num_re ]]; then
+        if [[ "$1" =~ $merge_re ]]; then
+            echo 'will set to automerge also';
+            merge=1;
+        else
+            echo 'could not parse first argument';
+            return 1;
+        fi;
+        shift 1;
+    fi;
 
-  for id in "$@"; do
-    if ! [[ "$id" =~ '^[0-9]+$' ]]; then
-      echo "invalid pr id: $id"
-      return 1
-    fi
-  done
+    local id;
+    for id in "$@";
+    do
+        if ! [[ "$id" =~ $num_re ]]; then
+            echo "invalid pr id: $id";
+            return 1;
+        fi;
+    done;
 
-  for id in "$@"; do
-    gh pr review "$id" --approve || return $?
-    if [ "$merge" -eq 1 ]; then
-      gh pr merge "$id" --auto --merge || return $?
-    fi
-  done
-
+    for id in "$@";
+    do
+        gh pr review "$id" --approve || return $?;
+        if [ "$merge" -eq 1 ]; then
+            gh pr merge "$id" --auto || return $?;
+        fi;
+    done
 }
-
 
